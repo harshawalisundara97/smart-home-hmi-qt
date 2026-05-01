@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/qt/qml/SmartHomeHMI">
+        <!-- Drop TTF files alongside README.txt; main.cpp loads them at startup -->
+        <file alias="assets/fonts/README.txt">assets/fonts/README.txt</file>
+    </qresource>
+</RCC>

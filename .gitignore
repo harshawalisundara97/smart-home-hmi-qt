@@ -1,0 +1,21 @@
+# Qt Creator
+*.pro.user
+*.pro.user.*
+*.qmlc
+*.jsc
+
+# Build folders
+build/
+bin/
+obj/
+
+# C++
+*.o
+*.a
+*.so
+*.dll
+*.exe
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,33 @@
+<RCC>
+    <qresource prefix="/qt/qml/SmartHomeHMI">
+        <file alias="qmldir">qml/qmldir</file>
+
+        <!-- Root -->
+        <file alias="Main.qml">qml/Main.qml</file>
+        <file alias="Theme.qml">qml/Theme.qml</file>
+
+        <!-- Chrome -->
+        <file alias="chrome/Sidebar.qml">qml/chrome/Sidebar.qml</file>
+        <file alias="chrome/StatusBar.qml">qml/chrome/StatusBar.qml</file>
+
+        <!-- Components -->
+        <file alias="components/CornerBrackets.qml">qml/components/CornerBrackets.qml</file>
+        <file alias="components/IconGlyph.qml">qml/components/IconGlyph.qml</file>
+        <file alias="components/KPI.qml">qml/components/KPI.qml</file>
+        <file alias="components/Panel.qml">qml/components/Panel.qml</file>
+        <file alias="components/Segmented.qml">qml/components/Segmented.qml</file>
+        <file alias="components/Sparkline.qml">qml/components/Sparkline.qml</file>
+        <file alias="components/StatusDot.qml">qml/components/StatusDot.qml</file>
+        <file alias="components/Toggle.qml">qml/components/Toggle.qml</file>
+        <file alias="components/TouchButton.qml">qml/components/TouchButton.qml</file>
+        <file alias="components/TouchSlider.qml">qml/components/TouchSlider.qml</file>
+
+        <!-- Screens -->
+        <file alias="screens/DashboardScreen.qml">qml/screens/DashboardScreen.qml</file>
+        <file alias="screens/LightingScreen.qml">qml/screens/LightingScreen.qml</file>
+        <file alias="screens/ClimateScreen.qml">qml/screens/ClimateScreen.qml</file>
+        <file alias="screens/SecurityScreen.qml">qml/screens/SecurityScreen.qml</file>
+        <file alias="screens/EnergyScreen.qml">qml/screens/EnergyScreen.qml</file>
+        <file alias="screens/SettingsScreen.qml">qml/screens/SettingsScreen.qml</file>
+    </qresource>
+</RCC>

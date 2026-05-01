@@ -1,0 +1,26 @@
+module SmartHomeHMI
+singleton Theme 1.0 Theme.qml
+
+# Chrome
+Sidebar   1.0 chrome/Sidebar.qml
+StatusBar 1.0 chrome/StatusBar.qml
+
+# Components
+CornerBrackets 1.0 components/CornerBrackets.qml
+IconGlyph      1.0 components/IconGlyph.qml
+KPI            1.0 components/KPI.qml
+Panel          1.0 components/Panel.qml
+Segmented      1.0 components/Segmented.qml
+Sparkline      1.0 components/Sparkline.qml
+StatusDot      1.0 components/StatusDot.qml
+Toggle         1.0 components/Toggle.qml
+TouchButton    1.0 components/TouchButton.qml
+TouchSlider    1.0 components/TouchSlider.qml
+
+# Screens
+ClimateScreen   1.0 screens/ClimateScreen.qml
+DashboardScreen 1.0 screens/DashboardScreen.qml
+EnergyScreen    1.0 screens/EnergyScreen.qml
+LightingScreen  1.0 screens/LightingScreen.qml
+SecurityScreen  1.0 screens/SecurityScreen.qml
+SettingsScreen  1.0 screens/SettingsScreen.qml
