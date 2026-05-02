@@ -14,14 +14,16 @@ Rectangle {
     border.color: Theme.stroke
     border.width: 1
     radius: Theme.radius
-    implicitHeight: 96
+    clip: true
+    implicitHeight: 112
 
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 16
-        spacing: 8
+        spacing: 4
 
         Text {
+            Layout.fillWidth: true
             text: root.label
             color: Theme.textMute
             font.family: Theme.fontDisplay
@@ -29,9 +31,11 @@ Rectangle {
             font.letterSpacing: 2
             font.capitalization: Font.AllUppercase
             font.weight: Font.Medium
+            elide: Text.ElideRight
         }
 
         RowLayout {
+            Layout.fillWidth: true
             spacing: 6
             Text {
                 text: root.value
@@ -42,6 +46,7 @@ Rectangle {
                 font.family: Theme.fontDisplay
                 font.pixelSize: 34
                 font.weight: Font.Medium
+                elide: Text.ElideRight
             }
             Text {
                 text: root.unit
@@ -54,11 +59,15 @@ Rectangle {
             Item { Layout.fillWidth: true }
         }
 
+        Item { Layout.fillHeight: true }
+
         Text {
+            Layout.fillWidth: true
             visible: root.sub.length > 0
             text: root.sub
             color: Theme.textMute
             font.pixelSize: 12
+            elide: Text.ElideRight
         }
     }
 }
