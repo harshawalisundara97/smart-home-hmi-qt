@@ -1,33 +1,45 @@
 <RCC>
     <qresource prefix="/qt/qml/SmartHomeHMI">
         <file alias="qmldir">qml/qmldir</file>
-
-        <!-- Root -->
         <file alias="Main.qml">qml/Main.qml</file>
+        <file alias="HomeStatus.qml">qml/HomeStatus.qml</file>
         <file alias="Theme.qml">qml/Theme.qml</file>
-
-        <!-- Chrome -->
+        <file alias="chrome/BottomNav.qml">qml/chrome/BottomNav.qml</file>
+        <file alias="chrome/NotificationDrawer.qml">qml/chrome/NotificationDrawer.qml</file>
         <file alias="chrome/Sidebar.qml">qml/chrome/Sidebar.qml</file>
-        <file alias="chrome/StatusBar.qml">qml/chrome/StatusBar.qml</file>
-
-        <!-- Components -->
-        <file alias="components/CornerBrackets.qml">qml/components/CornerBrackets.qml</file>
-        <file alias="components/IconGlyph.qml">qml/components/IconGlyph.qml</file>
-        <file alias="components/KPI.qml">qml/components/KPI.qml</file>
-        <file alias="components/Panel.qml">qml/components/Panel.qml</file>
+        <file alias="chrome/TopBar.qml">qml/chrome/TopBar.qml</file>
+        <file alias="components/ActivityList.qml">qml/components/ActivityList.qml</file>
+        <file alias="components/AppButton.qml">qml/components/AppButton.qml</file>
+        <file alias="components/AppDialog.qml">qml/components/AppDialog.qml</file>
+        <file alias="components/AppText.qml">qml/components/AppText.qml</file>
+        <file alias="components/BarChart.qml">qml/components/BarChart.qml</file>
+        <file alias="components/Card.qml">qml/components/Card.qml</file>
+        <file alias="components/Chip.qml">qml/components/Chip.qml</file>
+        <file alias="components/DeviceTile.qml">qml/components/DeviceTile.qml</file>
+        <file alias="components/EmptyState.qml">qml/components/EmptyState.qml</file>
+        <file alias="components/Icon.qml">qml/components/Icon.qml</file>
+        <file alias="components/IconButton.qml">qml/components/IconButton.qml</file>
+        <file alias="components/LightDialog.qml">qml/components/LightDialog.qml</file>
+        <file alias="components/PinPad.qml">qml/components/PinPad.qml</file>
+        <file alias="components/ProgressRing.qml">qml/components/ProgressRing.qml</file>
+        <file alias="components/ScreenPage.qml">qml/components/ScreenPage.qml</file>
+        <file alias="components/SectionHeader.qml">qml/components/SectionHeader.qml</file>
         <file alias="components/Segmented.qml">qml/components/Segmented.qml</file>
         <file alias="components/Sparkline.qml">qml/components/Sparkline.qml</file>
+        <file alias="components/StatTile.qml">qml/components/StatTile.qml</file>
         <file alias="components/StatusDot.qml">qml/components/StatusDot.qml</file>
+        <file alias="components/ThermostatDial.qml">qml/components/ThermostatDial.qml</file>
+        <file alias="components/ToastHost.qml">qml/components/ToastHost.qml</file>
         <file alias="components/Toggle.qml">qml/components/Toggle.qml</file>
-        <file alias="components/TouchButton.qml">qml/components/TouchButton.qml</file>
         <file alias="components/TouchSlider.qml">qml/components/TouchSlider.qml</file>
-
-        <!-- Screens -->
-        <file alias="screens/DashboardScreen.qml">qml/screens/DashboardScreen.qml</file>
-        <file alias="screens/LightingScreen.qml">qml/screens/LightingScreen.qml</file>
+        <file alias="components/UiBus.qml">qml/components/UiBus.qml</file>
         <file alias="screens/ClimateScreen.qml">qml/screens/ClimateScreen.qml</file>
-        <file alias="screens/SecurityScreen.qml">qml/screens/SecurityScreen.qml</file>
+        <file alias="screens/DashboardScreen.qml">qml/screens/DashboardScreen.qml</file>
+        <file alias="screens/DevicesScreen.qml">qml/screens/DevicesScreen.qml</file>
         <file alias="screens/EnergyScreen.qml">qml/screens/EnergyScreen.qml</file>
+        <file alias="screens/LightingScreen.qml">qml/screens/LightingScreen.qml</file>
+        <file alias="screens/ScenesScreen.qml">qml/screens/ScenesScreen.qml</file>
+        <file alias="screens/SecurityScreen.qml">qml/screens/SecurityScreen.qml</file>
         <file alias="screens/SettingsScreen.qml">qml/screens/SettingsScreen.qml</file>
     </qresource>
 </RCC>

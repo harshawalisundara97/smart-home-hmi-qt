@@ -1,24 +1,45 @@
 import QtQuick
 import SmartHomeHMI
 
-Rectangle {
+// Small status indicator. `pulse` adds a soft expanding halo (used sparingly
+// for live states); disabled under reduced motion.
+Item {
     id: root
-    property string tone: "ok"  // ok | warn | danger | accent | mute
+    property string tone: "success"
     property bool pulse: false
     property int dotSize: 8
 
-    width: dotSize; height: dotSize; radius: dotSize / 2
+    implicitWidth: dotSize
+    implicitHeight: dotSize
 
-    color: tone === "ok"     ? Theme.ok
-        : tone === "warn"   ? Theme.warn
-        : tone === "danger" ? Theme.danger
-        : tone === "accent" ? Theme.accent
-        : Theme.textDim
-
-    SequentialAnimation on opacity {
-        running: root.pulse
-        loops: Animation.Infinite
-        NumberAnimation { from: 1.0; to: 0.4; duration: 800; easing.type: Easing.InOutQuad }
-        NumberAnimation { from: 0.4; to: 1.0; duration: 800; easing.type: Easing.InOutQuad }
+    Rectangle {
+        id: halo
+        anchors.centerIn: parent
+        width: root.dotSize
+        height: width
+        radius: width / 2
+        color: Theme.tone(root.tone)
+        opacity: 0
+        visible: root.pulse && !Theme.reduceMotion
+        SequentialAnimation on scale {
+            running: halo.visible
+            loops: Animation.Infinite
+            NumberAnimation { from: 1; to: 2.6; duration: 1400; easing.type: Easing.OutCubic }
+            PauseAnimation { duration: 600 }
+        }
+        SequentialAnimation on opacity {
+            running: halo.visible
+            loops: Animation.Infinite
+            NumberAnimation { from: 0.45; to: 0; duration: 1400; easing.type: Easing.OutCubic }
+            PauseAnimation { duration: 600 }
+        }
+    }
+    Rectangle {
+        anchors.centerIn: parent
+        width: root.dotSize
+        height: width
+        radius: width / 2
+        color: Theme.tone(root.tone)
+        Behavior on color { ColorAnimation { duration: Theme.durBase } }
     }
 }

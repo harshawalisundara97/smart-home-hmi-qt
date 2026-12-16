@@ -1,142 +1,131 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import SmartHomeHMI
 
-Item {
-    id: root
+// Lighting by room, grouped by floor. Inline brightness; tap for full control.
+ScreenPage {
+    id: page
+    title: "Lighting"
+    subtitle: LightingController.activeCount === 0
+              ? "All " + HomeStatus.roomCount + " zones are off"
+              : LightingController.activeCount + " of " + HomeStatus.roomCount + " zones on"
 
-    ColumnLayout {
-        anchors.fill: parent
-        anchors.margins: Theme.padPanel
-        spacing: Theme.gapMd
+    function openOverlay(name) {
+        if (name.indexOf("light:") === 0) lightDialog.openFor(name.slice(6))
+    }
 
-        // Header row
-        RowLayout {
-            spacing: Theme.gapMd
-            Text {
-                text: "Lighting Control"
-                color: Theme.textHi
-                font.family: Theme.fontDisplay
-                font.pixelSize: 22
-                font.weight: Font.DemiBold
-            }
-            Item { Layout.fillWidth: true }
-            KPI {
-                implicitWidth: 120
-                label: "Active"
-                value: LightingController.activeCount.toString()
-                unit: "zones"
-                tone: LightingController.activeCount > 0 ? "accent" : "mute"
-            }
-            TouchButton { text: "All On";  onClicked: LightingController.allOn() }
-            TouchButton { text: "All Off"; onClicked: LightingController.allOff() }
+    actions: [
+        AppButton {
+            text: "All on"
+            iconName: "sun"
+            enabled: LightingController.activeCount < HomeStatus.roomCount
+            onClicked: { LightingController.allOn(); UiBus.toast(LightingController.activeCount + " zones on", "light", "bulb") }
+        },
+        AppButton {
+            text: "All off"
+            iconName: "power"
+            enabled: LightingController.activeCount > 0
+            onClicked: { LightingController.allOff(); UiBus.toast("All lights off", "light", "moon") }
         }
+    ]
 
-        // Room grid
-        GridLayout {
+    readonly property var floors: {
+        const out = []
+        HomeStatus.roomIds.forEach(id => {
+            const f = HomeStatus.roomFloor(id)
+            let g = out.find(x => x.floor === f)
+            if (!g) { g = { floor: f, rooms: [] }; out.push(g) }
+            g.rooms.push(id)
+        })
+        return out
+    }
+
+    Repeater {
+        model: page.floors
+        delegate: ColumnLayout {
+            id: floorGroup
+            required property var modelData
+            required property int index
             Layout.fillWidth: true
-            Layout.fillHeight: true
-            columns: 3
-            rowSpacing: Theme.gapMd
-            columnSpacing: Theme.gapMd
+            spacing: Theme.s3
 
-            Repeater {
-                model: Object.keys(LightingController.rooms).sort()
+            SectionHeader {
+                Layout.fillWidth: true
+                title: floorGroup.modelData.floor
+                detail: floorGroup.modelData.rooms.filter(id => HomeStatus.room(id).on).length + " on"
+            }
+            GridLayout {
+                Layout.fillWidth: true
+                columns: page.columns === 1 ? 1 : page.columns
+                columnSpacing: Theme.s4
+                rowSpacing: Theme.s4
+                Repeater {
+                    model: floorGroup.modelData.rooms
+                    delegate: Card {
+                        id: rc
+                        required property string modelData
+                        required property int index
+                        readonly property var room: HomeStatus.room(modelData)
+                        readonly property bool isOn: room.on === true
+                        Layout.fillWidth: true
+                        revealIndex: floorGroup.index * 3 + index
+                        interactive: true
+                        active: isOn
+                        tone: "light"
+                        padding: Theme.s4
+                        accessibleName: HomeStatus.roomName(modelData) + (isOn ? ", on" : ", off")
+                        onClicked: lightDialog.openFor(modelData)
 
-                delegate: Panel {
-                    required property string modelData
-                    property var room: LightingController.rooms[modelData] || {}
-                    property bool roomOn: room.on || false
-                    property int roomBright: room.brightness || 80
-                    property int roomCt: room.colorTemp || 4000
-
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    eyebrow: modelData
-                    title: room.name || modelData
-
-                    ColumnLayout {
-                        anchors.fill: parent
-                        spacing: Theme.gapMd
-
-                        // On/off row
-                        RowLayout {
-                            StatusDot {
-                                tone: roomOn ? "accent" : "mute"
-                                pulse: roomOn
-                            }
-                            Text {
-                                text: roomOn ? "ON" : "OFF"
-                                color: roomOn ? Theme.accent : Theme.textMute
-                                font.family: Theme.fontDisplay
-                                font.pixelSize: 13
-                                font.weight: Font.DemiBold
-                                font.letterSpacing: 1
-                            }
-                            Item { Layout.fillWidth: true }
-                            Toggle {
-                                checked: roomOn
-                                onToggled: (v) => LightingController.setOn(modelData, v)
-                            }
-                        }
-
-                        // Brightness
                         ColumnLayout {
-                            visible: roomOn
-                            spacing: 6
+                            anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+                            spacing: Theme.s3
                             RowLayout {
-                                Text {
-                                    text: "BRIGHTNESS"
-                                    color: Theme.textMute
-                                    font.family: Theme.fontDisplay; font.pixelSize: 10
-                                    font.letterSpacing: 2; font.capitalization: Font.AllUppercase
+                                Layout.fillWidth: true
+                                spacing: Theme.s3
+                                Rectangle {
+                                    implicitWidth: 40; implicitHeight: 40; radius: 12
+                                    color: rc.isOn ? Theme.light : Theme.surfaceHi
+                                    Behavior on color { ColorAnimation { duration: Theme.durBase } }
+                                    Icon { anchors.centerIn: parent; name: "bulb"; color: rc.isOn ? "#1a1204" : Theme.textSecondary }
                                 }
-                                Item { Layout.fillWidth: true }
-                                Text {
-                                    text: roomBright + "%"
-                                    color: Theme.textBase
-                                    font.family: Theme.fontMono; font.pixelSize: 12
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 0
+                                    AppText { text: HomeStatus.roomName(rc.modelData); variant: "h3"; font.weight: Font.DemiBold; Layout.fillWidth: true }
+                                    AppText {
+                                        text: rc.isOn ? rc.room.brightness + "% · " + HomeStatus.warmth(rc.room.colorTemp) + " " + HomeStatus.kelvin(rc.room.colorTemp) + " K" : "Off"
+                                        variant: "caption"
+                                        color: rc.isOn ? Theme.light : Theme.textTertiary
+                                        Layout.fillWidth: true
+                                    }
+                                }
+                                Toggle {
+                                    checked: rc.isOn
+                                    tone: "light"
+                                    accessibleName: HomeStatus.roomName(rc.modelData)
+                                    onToggled: (v) => LightingController.setOn(rc.modelData, v)
                                 }
                             }
-                            TouchSlider {
+                            RowLayout {
                                 Layout.fillWidth: true
-                                value: roomBright
-                                from: 1; to: 100
-                                onMoved: (v) => LightingController.setBrightness(modelData, Math.round(v))
+                                spacing: Theme.s3
+                                Icon { name: "sun"; size: Theme.iconSm; color: Theme.textTertiary }
+                                TouchSlider {
+                                    Layout.fillWidth: true
+                                    from: 0; to: 100
+                                    tone: "light"
+                                    value: rc.room.brightness || 0
+                                    accessibleName: HomeStatus.roomName(rc.modelData) + " brightness"
+                                    onMoved: (v) => LightingController.setBrightness(rc.modelData, Math.round(v))
+                                }
                             }
                         }
-
-                        // Color temp
-                        ColumnLayout {
-                            visible: roomOn
-                            spacing: 6
-                            RowLayout {
-                                Text {
-                                    text: "COLOR TEMP"
-                                    color: Theme.textMute
-                                    font.family: Theme.fontDisplay; font.pixelSize: 10
-                                    font.letterSpacing: 2; font.capitalization: Font.AllUppercase
-                                }
-                                Item { Layout.fillWidth: true }
-                                Text {
-                                    text: roomCt + "K"
-                                    color: Theme.textBase
-                                    font.family: Theme.fontMono; font.pixelSize: 12
-                                }
-                            }
-                            TouchSlider {
-                                Layout.fillWidth: true
-                                value: roomCt
-                                from: 2700; to: 6500
-                                gradientStops: true
-                                onMoved: (v) => LightingController.setColorTemp(modelData, Math.round(v))
-                            }
-                        }
-
-                        Item { Layout.fillHeight: true }
                     }
                 }
             }
         }
     }
+
+    LightDialog { id: lightDialog }
 }

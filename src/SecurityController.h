@@ -13,6 +13,7 @@ struct Sensor {
 class SensorModel : public QAbstractListModel
 {
     Q_OBJECT
+    QML_ANONYMOUS
 public:
     enum Roles { NameRole = Qt::UserRole + 1, ZoneRole, TypeRole, OpenRole };
     explicit SensorModel(QObject *p = nullptr);

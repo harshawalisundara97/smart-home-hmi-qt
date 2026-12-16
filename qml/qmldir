@@ -1,26 +1,40 @@
 module SmartHomeHMI
+singleton HomeStatus 1.0 HomeStatus.qml
 singleton Theme 1.0 Theme.qml
-
-# Chrome
-Sidebar   1.0 chrome/Sidebar.qml
-StatusBar 1.0 chrome/StatusBar.qml
-
-# Components
-CornerBrackets 1.0 components/CornerBrackets.qml
-IconGlyph      1.0 components/IconGlyph.qml
-KPI            1.0 components/KPI.qml
-Panel          1.0 components/Panel.qml
-Segmented      1.0 components/Segmented.qml
-Sparkline      1.0 components/Sparkline.qml
-StatusDot      1.0 components/StatusDot.qml
-Toggle         1.0 components/Toggle.qml
-TouchButton    1.0 components/TouchButton.qml
-TouchSlider    1.0 components/TouchSlider.qml
-
-# Screens
-ClimateScreen   1.0 screens/ClimateScreen.qml
+singleton UiBus 1.0 components/UiBus.qml
+BottomNav 1.0 chrome/BottomNav.qml
+NotificationDrawer 1.0 chrome/NotificationDrawer.qml
+Sidebar 1.0 chrome/Sidebar.qml
+TopBar 1.0 chrome/TopBar.qml
+ActivityList 1.0 components/ActivityList.qml
+AppButton 1.0 components/AppButton.qml
+AppDialog 1.0 components/AppDialog.qml
+AppText 1.0 components/AppText.qml
+BarChart 1.0 components/BarChart.qml
+Card 1.0 components/Card.qml
+Chip 1.0 components/Chip.qml
+DeviceTile 1.0 components/DeviceTile.qml
+EmptyState 1.0 components/EmptyState.qml
+Icon 1.0 components/Icon.qml
+IconButton 1.0 components/IconButton.qml
+LightDialog 1.0 components/LightDialog.qml
+PinPad 1.0 components/PinPad.qml
+ProgressRing 1.0 components/ProgressRing.qml
+ScreenPage 1.0 components/ScreenPage.qml
+SectionHeader 1.0 components/SectionHeader.qml
+Segmented 1.0 components/Segmented.qml
+Sparkline 1.0 components/Sparkline.qml
+StatTile 1.0 components/StatTile.qml
+StatusDot 1.0 components/StatusDot.qml
+ThermostatDial 1.0 components/ThermostatDial.qml
+ToastHost 1.0 components/ToastHost.qml
+Toggle 1.0 components/Toggle.qml
+TouchSlider 1.0 components/TouchSlider.qml
+ClimateScreen 1.0 screens/ClimateScreen.qml
 DashboardScreen 1.0 screens/DashboardScreen.qml
-EnergyScreen    1.0 screens/EnergyScreen.qml
-LightingScreen  1.0 screens/LightingScreen.qml
-SecurityScreen  1.0 screens/SecurityScreen.qml
-SettingsScreen  1.0 screens/SettingsScreen.qml
+DevicesScreen 1.0 screens/DevicesScreen.qml
+EnergyScreen 1.0 screens/EnergyScreen.qml
+LightingScreen 1.0 screens/LightingScreen.qml
+ScenesScreen 1.0 screens/ScenesScreen.qml
+SecurityScreen 1.0 screens/SecurityScreen.qml
+SettingsScreen 1.0 screens/SettingsScreen.qml

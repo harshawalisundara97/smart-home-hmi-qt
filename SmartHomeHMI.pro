@@ -11,6 +11,7 @@ QML_IMPORT_MAJOR_VERSION = 1
 
 SOURCES += \
     src/main.cpp \
+    src/ScreenCapture.cpp \
     src/ClimateController.cpp \
     src/DeviceModel.cpp \
     src/EnergyMonitor.cpp \
@@ -24,6 +25,7 @@ HEADERS += \
     src/EnergyMonitor.h \
     src/LightingController.h \
     src/SceneManager.h \
+    src/ScreenCapture.h \
     src/SecurityController.h
 
 INCLUDEPATH += $$PWD/src

@@ -10,7 +10,7 @@ class SceneManager : public QObject
     QML_SINGLETON
     Q_PROPERTY(QString currentScene  READ currentScene WRITE setCurrentScene NOTIFY currentSceneChanged)
     Q_PROPERTY(QVariantList scenes   READ scenes       CONSTANT)
-    Q_PROPERTY(QVariantList automations READ automations CONSTANT)
+    Q_PROPERTY(QVariantList automations READ automations NOTIFY automationsChanged)
 
 public:
     explicit SceneManager(QObject *parent = nullptr);
@@ -18,11 +18,16 @@ public:
     void setCurrentScene(const QString &s);
 
     QVariantList scenes() const;
-    QVariantList automations() const;
+    QVariantList automations() const { return m_automations; }
+
+    Q_INVOKABLE void setAutomationEnabled(int index, bool enabled);
 
 signals:
     void currentSceneChanged();
+    void automationsChanged();
 
 private:
-    QString m_current = QStringLiteral("Movie");
+    QString m_current = QStringLiteral("Movie Night");
+    QVariantList m_automations;
+    void seedAutomations();
 };

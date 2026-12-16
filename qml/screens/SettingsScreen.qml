@@ -2,223 +2,116 @@ import QtQuick
 import QtQuick.Layouts
 import SmartHomeHMI
 
-Item {
-    id: root
+// App preferences (persisted) and system information.
+ScreenPage {
+    id: page
+    title: "Settings"
+    subtitle: "Appearance, accessibility and units"
 
-    RowLayout {
-        anchors.fill: parent
-        anchors.margins: Theme.padPanel
-        spacing: Theme.gapMd
-
-        // ---- Left: scenes ----
-        Panel {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            eyebrow: "Scenes"
-            title: "Room Presets"
-            brackets: true
-
+    component SettingRow: Item {
+        id: row
+        property string iconName
+        property string label
+        property string detail
+        default property alias trailing: trail.data
+        Layout.fillWidth: true
+        implicitHeight: 72
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: Theme.s5
+            anchors.rightMargin: Theme.s5
+            spacing: Theme.s4
+            Rectangle {
+                implicitWidth: 36; implicitHeight: 36; radius: 10
+                color: Theme.surfaceHi
+                Icon { anchors.centerIn: parent; name: row.iconName; size: 18; color: Theme.textSecondary }
+            }
             ColumnLayout {
-                anchors.fill: parent
-                spacing: Theme.gapSm
+                Layout.fillWidth: true
+                spacing: 2
+                AppText { text: row.label; font.weight: Font.Medium; Layout.fillWidth: true }
+                AppText { text: row.detail; variant: "caption"; muted: true; Layout.fillWidth: true; wrapMode: Text.WordWrap; maximumLineCount: 2 }
+            }
+            RowLayout { id: trail }
+        }
+    }
+    component Divider: Rectangle { Layout.fillWidth: true; Layout.leftMargin: Theme.s5; height: 1; color: Theme.border }
 
-                // Active scene indicator
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 48
-                    radius: Theme.radiusSm
-                    color: Theme.accentBg
-                    border.color: Theme.accent; border.width: 1
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 12; anchors.rightMargin: 12
-                        StatusDot { tone: "accent"; pulse: true }
-                        Text {
-                            text: "ACTIVE SCENE"
-                            color: Theme.textMute
-                            font.family: Theme.fontDisplay; font.pixelSize: 10
-                            font.letterSpacing: 2; font.capitalization: Font.AllUppercase
-                        }
-                        Item { Layout.fillWidth: true }
-                        Text {
-                            text: SceneManager.currentScene
-                            color: Theme.accent
-                            font.family: Theme.fontDisplay; font.pixelSize: 16
-                            font.weight: Font.DemiBold
-                        }
+    ColumnLayout {
+        Layout.fillWidth: true
+        Layout.maximumWidth: 760
+        spacing: Theme.s3
+        AppText { text: "Appearance"; variant: "overline"; subtle: true }
+        Card {
+            Layout.fillWidth: true
+            padding: 0
+            ColumnLayout {
+                anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+                spacing: 0
+                SettingRow {
+                    iconName: "palette"
+                    label: "Theme"
+                    detail: "Dark suits wall-mounted panels; light suits bright rooms."
+                    Segmented {
+                        currentValue: Theme.dark ? "dark" : "light"
+                        options: [{ value: "dark", label: "Dark", icon: "moon" }, { value: "light", label: "Light", icon: "sun" }]
+                        onSelected: (v) => Theme.dark = (v === "dark")
                     }
                 }
-
-                // Scene list
-                ListView {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    model: SceneManager.scenes
-                    clip: true
-                    spacing: 6
-
-                    delegate: Rectangle {
-                        required property var modelData
-                        property bool isActive: SceneManager.currentScene === (modelData.name || "")
-
-                        width: ListView.view.width
-                        height: 64
-                        radius: Theme.radiusSm
-                        color: isActive ? Theme.accentBg : Theme.bgElev2
-                        border.color: isActive ? Theme.accent : Theme.stroke
-                        border.width: 1
-
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 12; anchors.rightMargin: 12
-                            spacing: Theme.gapMd
-
-                            // Icon circle
-                            Rectangle {
-                                width: 40; height: 40; radius: 20
-                                color: isActive ? Theme.accentBgHi : Theme.bgElev3
-                                border.color: isActive ? Theme.accent : Theme.strokeStrong
-                                border.width: 1
-                                IconGlyph {
-                                    anchors.centerIn: parent
-                                    name: modelData.icon || "gear"
-                                    color: isActive ? Theme.accent : Theme.textMute
-                                    font.pixelSize: 18
-                                }
-                            }
-
-                            ColumnLayout {
-                                spacing: 3
-                                Text {
-                                    text: modelData.name || ""
-                                    color: isActive ? Theme.accent : Theme.textBase
-                                    font.family: Theme.fontDisplay; font.pixelSize: 15
-                                    font.weight: Font.DemiBold
-                                }
-                                Text {
-                                    text: modelData.description || ""
-                                    color: Theme.textMute
-                                    font.family: Theme.fontBody; font.pixelSize: 12
-                                    elide: Text.ElideRight
-                                }
-                            }
-
-                            Item { Layout.fillWidth: true }
-
-                            TouchButton {
-                                text: isActive ? "Active" : "Activate"
-                                active: isActive
-                                onClicked: {
-                                    SceneManager.currentScene = modelData.name
-                                    LightingController.applyScene(modelData.name)
-                                }
-                            }
-                        }
+                Divider {}
+                SettingRow {
+                    iconName: "thermo"
+                    label: "Temperature unit"
+                    detail: "Display only — the thermostat keeps working in its native unit."
+                    Segmented {
+                        currentValue: Theme.useCelsius ? "c" : "f"
+                        options: [{ value: "f", label: "°F" }, { value: "c", label: "°C" }]
+                        onSelected: (v) => Theme.useCelsius = (v === "c")
                     }
                 }
             }
         }
 
-        // ---- Right: automations ----
-        Panel {
+        AppText { text: "Accessibility"; variant: "overline"; subtle: true; Layout.topMargin: Theme.s3 }
+        Card {
             Layout.fillWidth: true
-            Layout.fillHeight: true
-            eyebrow: "Automations"
-            title: "Scheduled Rules"
-
+            padding: 0
+            revealIndex: 1
             ColumnLayout {
-                anchors.fill: parent
-                spacing: Theme.gapSm
-
-                ListView {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    model: SceneManager.automations
-                    clip: true
-                    spacing: 6
-
-                    delegate: Rectangle {
-                        required property var modelData
-                        property bool enabled: modelData.enabled !== false
-
-                        width: ListView.view.width
-                        height: 72
-                        radius: Theme.radiusSm
-                        color: Theme.bgElev2
-                        border.color: enabled ? Theme.stroke : Theme.strokeSubtle
-                        border.width: 1
-                        opacity: enabled ? 1.0 : 0.5
-
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 12; anchors.rightMargin: 12
-                            spacing: Theme.gapMd
-
-                            // Time chip
-                            Rectangle {
-                                width: 56; height: 56; radius: Theme.radiusSm
-                                color: Theme.bgElev3
-                                border.color: Theme.strokeStrong; border.width: 1
-                                ColumnLayout {
-                                    anchors.centerIn: parent
-                                    spacing: 0
-                                    IconGlyph {
-                                        Layout.alignment: Qt.AlignHCenter
-                                        name: "clock"; color: Theme.textMute; font.pixelSize: 16
-                                    }
-                                    Text {
-                                        Layout.alignment: Qt.AlignHCenter
-                                        text: modelData.time || "--:--"
-                                        color: Theme.textBase
-                                        font.family: Theme.fontMono; font.pixelSize: 11
-                                    }
-                                }
-                            }
-
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 4
-                                Text {
-                                    Layout.fillWidth: true
-                                    text: modelData.name || ""
-                                    color: Theme.textHi
-                                    font.family: Theme.fontDisplay; font.pixelSize: 14
-                                    font.weight: Font.DemiBold
-                                    elide: Text.ElideRight
-                                }
-                                Text {
-                                    Layout.fillWidth: true
-                                    text: modelData.description || ""
-                                    color: Theme.textMute
-                                    font.family: Theme.fontBody; font.pixelSize: 12
-                                    elide: Text.ElideRight
-                                }
-                                RowLayout {
-                                    spacing: 6
-                                    Repeater {
-                                        model: modelData.days || []
-                                        delegate: Rectangle {
-                                            required property string modelData
-                                            width: 28; height: 18; radius: Theme.radiusSm
-                                            color: Theme.bgElev3
-                                            border.color: Theme.strokeStrong; border.width: 1
-                                            Text {
-                                                anchors.centerIn: parent
-                                                text: modelData
-                                                color: Theme.textMute
-                                                font.family: Theme.fontMono; font.pixelSize: 9
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            Toggle {
-                                checked: enabled
-                            }
-                        }
+                anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+                spacing: 0
+                SettingRow {
+                    iconName: "activity"
+                    label: "Reduce motion"
+                    detail: "Turns off transitions, entrance animations and pulsing indicators."
+                    Toggle {
+                        checked: Theme.reduceMotion
+                        accessibleName: "Reduce motion"
+                        onToggled: (v) => Theme.reduceMotion = v
                     }
+                }
+            }
+        }
+
+        AppText { text: "About"; variant: "overline"; subtle: true; Layout.topMargin: Theme.s3 }
+        Card {
+            Layout.fillWidth: true
+            padding: 0
+            revealIndex: 2
+            ColumnLayout {
+                anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+                spacing: 0
+                SettingRow {
+                    iconName: "info"
+                    label: "SmartHome HMI"
+                    detail: "Version 2.4 · Built with Qt 6"
+                }
+                Divider {}
+                SettingRow {
+                    iconName: "grid"
+                    label: "Connected devices"
+                    detail: HomeStatus.roomCount + " light zones · " + HomeStatus.sensorCount + " security sensors · thermostat · solar & battery"
+                    AppButton { text: "View"; compact: true; onClicked: UiBus.navigate("devices") }
                 }
             }
         }

@@ -1,305 +1,236 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import SmartHomeHMI
 
-Item {
-    id: root
+// Alarm state + PIN-protected arm/disarm, sensor overview with filters and
+// the activity timeline.
+ScreenPage {
+    id: page
+    title: "Security"
+    subtitle: (SecurityController.armed ? "System armed in Stay mode" : "System disarmed")
+              + " · " + HomeStatus.sensorCount + " sensors"
 
-    property bool showPinPad: false
-    property string pinEntry: ""
-    property bool pinError: false
+    property string filter: "all"
 
-    RowLayout {
-        anchors.fill: parent
-        anchors.margins: Theme.padPanel
-        spacing: Theme.gapMd
+    function openOverlay(name) { if (name === "pin") openPin() }
+    function openPin() { pin.reset(); pinDialog.open() }
 
-        // ---- Left: arm status + pin pad ----
-        ColumnLayout {
-            Layout.preferredWidth: 260
-            Layout.fillHeight: true
-            spacing: Theme.gapMd
+    Connections {
+        target: SecurityController
+        function onPinFailed() { pin.fail(); UiBus.toast("Incorrect PIN", "danger", "alert") }
+    }
 
-            // Status card
-            Panel {
-                Layout.fillWidth: true
-                eyebrow: "System"
-                title: "Security Status"
-                brackets: true
+    GridLayout {
+        Layout.fillWidth: true
+        columns: page.columns === 1 ? 1 : 2
+        columnSpacing: Theme.s4
+        rowSpacing: Theme.s4
 
-                ColumnLayout {
-                    anchors.fill: parent
-                    spacing: Theme.gapMd
-
-                    // Big status indicator
-                    Rectangle {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 80
-                        radius: Theme.radius
-                        color: SecurityController.armed ? Theme.warnBg : Theme.accentBg
-                        border.color: SecurityController.armed ? Theme.warn : Theme.ok
-                        border.width: 1
-
-                        RowLayout {
-                            anchors.centerIn: parent
-                            spacing: Theme.gapMd
-                            StatusDot {
-                                tone: SecurityController.armed ? "warn" : "ok"
-                                pulse: SecurityController.armed
-                                dotSize: 12
-                            }
-                            ColumnLayout {
-                                spacing: 2
-                                Text {
-                                    text: SecurityController.armed ? "ARMED" : "DISARMED"
-                                    color: SecurityController.armed ? Theme.warn : Theme.ok
-                                    font.family: Theme.fontDisplay; font.pixelSize: 20
-                                    font.weight: Font.Bold; font.letterSpacing: 2
-                                }
-                                Text {
-                                    text: SecurityController.armMode
-                                    color: Theme.textMute
-                                    font.family: Theme.fontMono; font.pixelSize: 11
-                                }
-                            }
-                        }
-                    }
-
-                    TouchButton {
-                        Layout.fillWidth: true
-                        sizeHint: 1
-                        text: SecurityController.armed ? "Disarm System" : "Arm System"
-                        active: !SecurityController.armed
-                        danger: SecurityController.armed
-                        onClicked: {
-                            root.pinEntry = ""
-                            root.pinError = false
-                            root.showPinPad = true
-                        }
-                    }
-                }
-            }
-
-            // PIN pad overlay
-            Panel {
-                Layout.fillWidth: true
-                visible: root.showPinPad
-                eyebrow: "Authentication"
-                title: "Enter PIN"
-
-                ColumnLayout {
-                    anchors.fill: parent
-                    spacing: Theme.gapMd
-
-                    // PIN display
-                    Rectangle {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 44
-                        color: Theme.bgInset
-                        border.color: root.pinError ? Theme.danger : Theme.strokeStrong
-                        border.width: 1
-                        radius: Theme.radiusSm
-
-                        Row {
-                            anchors.centerIn: parent
-                            spacing: 12
-                            Repeater {
-                                model: 4
-                                Rectangle {
-                                    width: 10; height: 10; radius: 5
-                                    color: index < root.pinEntry.length
-                                           ? (root.pinError ? Theme.danger : Theme.accent)
-                                           : Theme.bgElev3
-                                    border.color: root.pinError ? Theme.danger : Theme.strokeStrong
-                                    border.width: 1
-                                }
-                            }
-                        }
-
-                        Text {
-                            visible: root.pinError
-                            anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                            anchors.rightMargin: 12
-                            text: "WRONG PIN"
-                            color: Theme.danger
-                            font.family: Theme.fontMono; font.pixelSize: 10
-                            font.letterSpacing: 1
-                        }
-                    }
-
-                    // Numpad
-                    GridLayout {
-                        Layout.fillWidth: true
-                        columns: 3
-                        columnSpacing: 6; rowSpacing: 6
-
-                        Repeater {
-                            model: ["1","2","3","4","5","6","7","8","9","","0","⌫"]
-                            delegate: TouchButton {
-                                required property string modelData
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 44
-                                text: modelData
-                                enabled: modelData !== ""
-                                opacity: modelData === "" ? 0 : 1
-                                onClicked: {
-                                    root.pinError = false
-                                    if (modelData === "⌫") {
-                                        root.pinEntry = root.pinEntry.slice(0, -1)
-                                    } else if (root.pinEntry.length < 4) {
-                                        root.pinEntry += modelData
-                                        if (root.pinEntry.length === 4) {
-                                            if (!SecurityController.tryToggleArm(root.pinEntry)) {
-                                                root.pinError = true
-                                                root.pinEntry = ""
-                                            } else {
-                                                root.showPinPad = false
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    TouchButton {
-                        Layout.fillWidth: true
-                        text: "Cancel"
-                        onClicked: root.showPinPad = false
-                    }
-                }
-            }
-
-            Item { Layout.fillHeight: true }
-        }
-
-        // ---- Centre: sensor list ----
-        Panel {
+        // Hero status
+        Card {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            eyebrow: "Sensors"
-            title: "Zone Status"
-
-            ListView {
-                anchors.fill: parent
-                model: SecurityController.sensors
-                clip: true
-                spacing: 6
-
-                delegate: Rectangle {
-                    required property string name
-                    required property string zone
-                    required property string type
-                    required property bool open
-
-                    width: ListView.view.width
-                    height: 48
-                    color: open ? Theme.warnBg : Theme.bgElev2
-                    border.color: open ? Theme.warn : Theme.stroke
-                    border.width: 1
-                    radius: Theme.radiusSm
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 12; anchors.rightMargin: 12
-                        spacing: Theme.gapMd
-
-                        IconGlyph {
-                            name: type === "door" ? "door" : "window"
-                            color: open ? Theme.warn : Theme.textMute
-                            font.pixelSize: 18
-                        }
-                        ColumnLayout {
-                            spacing: 2
-                            Text {
-                                text: name
-                                color: open ? Theme.warn : Theme.textBase
-                                font.family: Theme.fontDisplay; font.pixelSize: 14
-                                font.weight: Font.DemiBold
-                            }
-                            Text {
-                                text: zone + " · " + type.toUpperCase()
-                                color: Theme.textMute
-                                font.family: Theme.fontMono; font.pixelSize: 10
-                                font.letterSpacing: 1
-                            }
-                        }
-                        Item { Layout.fillWidth: true }
-                        Rectangle {
-                            width: 72; height: 26; radius: Theme.radiusSm
-                            color: open ? Theme.warnBg : Theme.accentBg
-                            border.color: open ? Theme.warn : Theme.ok
-                            border.width: 1
-                            Text {
-                                anchors.centerIn: parent
-                                text: open ? "OPEN" : "CLOSED"
-                                color: open ? Theme.warn : Theme.ok
-                                font.family: Theme.fontDisplay; font.pixelSize: 11
-                                font.weight: Font.Bold; font.letterSpacing: 1
-                            }
+            revealIndex: 0
+            active: true
+            tone: SecurityController.armed ? "success" : "warning"
+            ColumnLayout {
+                anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+                spacing: Theme.s4
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Theme.s4
+                    Rectangle {
+                        implicitWidth: 64; implicitHeight: 64; radius: 20
+                        color: Theme.tone(SecurityController.armed ? "success" : "warning")
+                        Behavior on color { ColorAnimation { duration: Theme.durSlow } }
+                        Icon {
+                            anchors.centerIn: parent
+                            name: SecurityController.armed ? "shieldCheck" : "shieldOff"
+                            size: 32
+                            strokeWidth: 2
+                            color: Theme.dark ? "#0b1a10" : "#ffffff"
                         }
                     }
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 2
+                        AppText { text: SecurityController.armed ? "Armed" : "Disarmed"; font.pixelSize: 30; font.weight: Font.DemiBold; Layout.fillWidth: true }
+                        AppText {
+                            text: SecurityController.armed ? "Stay mode · perimeter sensors active" : "Sensors are monitored but won't trigger the alarm"
+                            variant: "caption"
+                            muted: true
+                            wrapMode: Text.WordWrap
+                            Layout.fillWidth: true
+                        }
+                    }
+                }
+                AppButton {
+                    Layout.fillWidth: true
+                    variant: SecurityController.armed ? "danger" : "primary"
+                    iconName: SecurityController.armed ? "unlock" : "lock"
+                    text: SecurityController.armed ? "Disarm system" : "Arm system (Stay)"
+                    onClicked: page.openPin()
                 }
             }
         }
 
-        // ---- Right: event log ----
-        Panel {
-            Layout.preferredWidth: 260
+        // Sensor summary
+        GridLayout {
+            Layout.fillWidth: true
+            columns: 2
+            columnSpacing: Theme.s4
+            rowSpacing: Theme.s4
+            StatTile {
+                Layout.fillWidth: true
+                revealIndex: 1
+                iconName: "door"
+                tone: "accent"
+                label: "Doors"
+                value: HomeStatus.doorCount
+                caption: HomeStatus.openSensors.filter(s => s.type === "door").length + " open"
+            }
+            StatTile {
+                Layout.fillWidth: true
+                revealIndex: 2
+                iconName: "window"
+                tone: "accent"
+                label: "Windows"
+                value: HomeStatus.windowCount
+                caption: HomeStatus.openSensors.filter(s => s.type === "window").length + " open"
+                captionTone: HomeStatus.openSensors.some(s => s.type === "window") ? "warning" : "mute"
+            }
+            StatTile {
+                Layout.fillWidth: true
+                Layout.columnSpan: 2
+                revealIndex: 3
+                iconName: HomeStatus.openCount > 0 ? "alert" : "check"
+                tone: HomeStatus.openCount > 0 ? "warning" : "success"
+                label: "Perimeter"
+                valueText: HomeStatus.openCount > 0 ? HomeStatus.openCount + " open" : "Secure"
+                caption: HomeStatus.openCount > 0 ? HomeStatus.openSensors.map(s => s.name).join(", ") : "Every door and window is closed"
+            }
+        }
+    }
+
+    GridLayout {
+        Layout.fillWidth: true
+        columns: page.columns === 3 ? 3 : 1
+        columnSpacing: Theme.s4
+        rowSpacing: Theme.s4
+
+        // Sensors
+        Card {
+            Layout.fillWidth: true
             Layout.fillHeight: true
-            eyebrow: "Activity"
-            title: "Event Log"
-
-            ListView {
-                anchors.fill: parent
-                model: SecurityController.eventLog
-                clip: true
-                spacing: 4
-                verticalLayoutDirection: ListView.BottomToTop
-
-                delegate: Rectangle {
-                    required property var modelData
-                    width: ListView.view.width
-                    height: eventCol.implicitHeight + 16
-                    color: Theme.bgElev2
-                    border.color: {
-                        const t = modelData.tone || "mute"
-                        return t === "warn" ? Theme.warn
-                             : t === "ok"   ? Theme.ok
-                             : t === "danger" ? Theme.danger
-                             : Theme.stroke
-                    }
-                    border.width: 1
-                    radius: Theme.radiusSm
-
-                    ColumnLayout {
-                        id: eventCol
-                        anchors.left: parent.left; anchors.right: parent.right
-                        anchors.top: parent.top; anchors.margins: 8
-                        spacing: 2
-                        Text {
-                            Layout.fillWidth: true
-                            text: modelData.event || ""
-                            color: Theme.textBase
-                            font.family: Theme.fontBody; font.pixelSize: 12
-                            wrapMode: Text.Wrap
+            Layout.columnSpan: page.columns === 3 ? 2 : 1
+            revealIndex: 4
+            ColumnLayout {
+                anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+                spacing: Theme.s4
+                RowLayout {
+                    Layout.fillWidth: true
+                    AppText { text: "Sensors"; variant: "h3"; font.weight: Font.DemiBold; Layout.fillWidth: true }
+                }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: Theme.s2
+                    Repeater {
+                        model: [
+                            { v: "all", l: "All" }, { v: "open", l: "Open" },
+                            { v: "door", l: "Doors" }, { v: "window", l: "Windows" }
+                        ]
+                        Chip {
+                            required property var modelData
+                            checkable: true
+                            checked: page.filter === modelData.v
+                            text: modelData.l + (modelData.v === "open" ? " (" + HomeStatus.openCount + ")" : "")
+                            onClicked: page.filter = modelData.v
                         }
-                        RowLayout {
-                            Text {
-                                text: modelData.time || ""
-                                color: Theme.textDim
-                                font.family: Theme.fontMono; font.pixelSize: 10
-                            }
-                            Item { Layout.fillWidth: true }
-                            Text {
-                                text: (modelData.sub || "").toUpperCase()
-                                color: Theme.textDim
-                                font.family: Theme.fontMono; font.pixelSize: 10
-                                font.letterSpacing: 1
+                    }
+                }
+                GridLayout {
+                    id: sensorGrid
+                    Layout.fillWidth: true
+                    columns: page.columns === 1 ? 1 : 2
+                    columnSpacing: Theme.s3
+                    rowSpacing: Theme.s2
+                    Repeater {
+                        model: SecurityController.sensors
+                        delegate: Rectangle {
+                            id: sensor
+                            required property string name
+                            required property string zone
+                            required property string type
+                            required property bool open
+                            readonly property bool shown: page.filter === "all" || (page.filter === "open" ? open : type === page.filter)
+                            visible: shown
+                            Layout.fillWidth: true
+                            implicitHeight: 56
+                            radius: Theme.radiusMd
+                            color: open ? Theme.warningSoft : Theme.surfaceAlt
+                            Accessible.role: Accessible.StaticText
+                            Accessible.name: name + (open ? " open" : " closed")
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: Theme.s3
+                                anchors.rightMargin: Theme.s3
+                                spacing: Theme.s3
+                                Icon { name: sensor.type === "door" ? "door" : "window"; color: sensor.open ? Theme.warning : Theme.textSecondary }
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 0
+                                    AppText { text: sensor.name; font.weight: Font.Medium; Layout.fillWidth: true }
+                                    AppText { text: sensor.zone + " · " + (sensor.type === "door" ? "Door contact" : "Window contact"); variant: "caption"; subtle: true; Layout.fillWidth: true }
+                                }
+                                Chip { text: sensor.open ? "Open" : "Closed"; tone: sensor.open ? "warning" : "success"; dot: true }
                             }
                         }
                     }
                 }
+                EmptyState {
+                    visible: page.filter === "open" && HomeStatus.openCount === 0
+                    Layout.fillWidth: true
+                    Layout.topMargin: Theme.s3
+                    iconName: "check"
+                    title: "Nothing open"
+                    message: "All doors and windows are closed."
+                }
+            }
+        }
+
+        // Activity
+        Card {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            revealIndex: 5
+            ColumnLayout {
+                anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+                spacing: Theme.s4
+                AppText { text: "Activity"; variant: "h3"; font.weight: Font.DemiBold }
+                ActivityList { Layout.fillWidth: true; events: HomeStatus.recentEvents }
+            }
+        }
+    }
+
+    AppDialog {
+        id: pinDialog
+        preferredWidth: 380
+        title: SecurityController.armed ? "Disarm system" : "Arm system"
+        subtitle: SecurityController.armed ? "Enter your PIN to disarm" : "Enter your PIN to arm in Stay mode"
+        onOpened: pin.forceActiveFocus()
+        PinPad {
+            id: pin
+            Layout.fillWidth: true
+            onSubmitted: (code) => {
+                const wasArmed = SecurityController.armed
+                if (SecurityController.tryToggleArm(code)) {
+                    pinDialog.close()
+                    UiBus.toast(wasArmed ? "System disarmed" : "System armed · Stay",
+                                wasArmed ? "warning" : "success",
+                                wasArmed ? "shieldOff" : "shieldCheck")
+                }
+                // On failure SecurityController emits pinFailed → handled above.
             }
         }
     }

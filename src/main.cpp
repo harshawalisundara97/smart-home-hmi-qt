@@ -3,11 +3,14 @@
 #include <QQuickStyle>
 #include <QFontDatabase>
 #include <QDir>
+#include <QQuickWindow>
+#include "ScreenCapture.h"
 
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationName("SmartHomeHMI");
+    QGuiApplication::setApplicationDisplayName("SmartHome");
     QGuiApplication::setOrganizationName("HMI");
 
     QQuickStyle::setStyle("Basic");
@@ -30,6 +33,16 @@ int main(int argc, char *argv[])
 
     if (engine.rootObjects().isEmpty())
         return -1;
+
+    // Developer tool: --capture-plan <plan.json> --capture-dir <dir>
+    const QStringList args = app.arguments();
+    const int planIdx = args.indexOf("--capture-plan");
+    const int dirIdx  = args.indexOf("--capture-dir");
+    if (planIdx > 0 && dirIdx > 0 && planIdx + 1 < args.size() && dirIdx + 1 < args.size()) {
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
+        if (!startScreenCapture(window, args.at(planIdx + 1), args.at(dirIdx + 1)))
+            return -1;
+    }
 
     return app.exec();
 }
