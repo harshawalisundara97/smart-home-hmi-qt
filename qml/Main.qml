@@ -12,7 +12,7 @@ ApplicationWindow {
     minimumWidth: 360
     minimumHeight: 600
     visible: true
-    title: "SmartHome"
+    title: "Compass Smart Home"
     color: Theme.bg
 
     // ---- Layout mode ----

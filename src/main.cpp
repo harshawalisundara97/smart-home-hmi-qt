@@ -4,14 +4,16 @@
 #include <QFontDatabase>
 #include <QDir>
 #include <QQuickWindow>
+#include <QIcon>
 #include "ScreenCapture.h"
 
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationName("SmartHomeHMI");
-    QGuiApplication::setApplicationDisplayName("SmartHome");
+    QGuiApplication::setApplicationDisplayName("Compass Smart Home");
     QGuiApplication::setOrganizationName("HMI");
+    QGuiApplication::setWindowIcon(QIcon(":/qt/qml/SmartHomeHMI/assets/brand/compass-mark-dark.jpg"));
 
     QQuickStyle::setStyle("Basic");
 

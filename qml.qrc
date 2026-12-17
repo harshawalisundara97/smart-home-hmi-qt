@@ -27,6 +27,7 @@
         <file alias="components/Segmented.qml">qml/components/Segmented.qml</file>
         <file alias="components/Sparkline.qml">qml/components/Sparkline.qml</file>
         <file alias="components/StatTile.qml">qml/components/StatTile.qml</file>
+        <file alias="components/CompassLogo.qml">qml/components/CompassLogo.qml</file>
         <file alias="components/StatusDot.qml">qml/components/StatusDot.qml</file>
         <file alias="components/ThermostatDial.qml">qml/components/ThermostatDial.qml</file>
         <file alias="components/ToastHost.qml">qml/components/ToastHost.qml</file>

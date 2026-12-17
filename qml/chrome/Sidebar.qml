@@ -34,16 +34,12 @@ Rectangle {
             Layout.leftMargin: root.expanded ? Theme.s5 : 0
             spacing: Theme.s3
             Item { visible: !root.expanded; Layout.fillWidth: true }
-            Rectangle {
-                implicitWidth: 36; implicitHeight: 36; radius: 11
-                color: Theme.accent
-                Icon { anchors.centerIn: parent; name: "home"; size: 20; strokeWidth: 2.2; color: Theme.textOnAccent }
-            }
+            CompassLogo { size: 36 }
             ColumnLayout {
                 visible: root.expanded
                 spacing: 0
-                AppText { text: "SmartHome"; variant: "h3"; font.weight: Font.Bold }
-                AppText { text: "Control center"; variant: "caption"; subtle: true }
+                AppText { text: "Compass"; variant: "h3"; font.weight: Font.Bold }
+                AppText { text: "Smart Home"; variant: "caption"; subtle: true }
             }
             Item { Layout.fillWidth: true }
         }

@@ -31,6 +31,7 @@ ScreenPage {
         Card {
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.preferredWidth: 1
             revealIndex: 0
             active: true
             tone: SecurityController.armed ? "success" : "warning"
@@ -78,6 +79,7 @@ ScreenPage {
         // Sensor summary
         GridLayout {
             Layout.fillWidth: true
+            Layout.preferredWidth: 1
             columns: 2
             columnSpacing: Theme.s4
             rowSpacing: Theme.s4

@@ -103,7 +103,7 @@ ScreenPage {
                 spacing: 0
                 SettingRow {
                     iconName: "info"
-                    label: "SmartHome HMI"
+                    label: "Compass Smart Home"
                     detail: "Version 2.4 · Built with Qt 6"
                 }
                 Divider {}

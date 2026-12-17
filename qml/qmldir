@@ -25,6 +25,7 @@ SectionHeader 1.0 components/SectionHeader.qml
 Segmented 1.0 components/Segmented.qml
 Sparkline 1.0 components/Sparkline.qml
 StatTile 1.0 components/StatTile.qml
+CompassLogo 1.0 components/CompassLogo.qml
 StatusDot 1.0 components/StatusDot.qml
 ThermostatDial 1.0 components/ThermostatDial.qml
 ToastHost 1.0 components/ToastHost.qml
